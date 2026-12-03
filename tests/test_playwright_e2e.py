@@ -576,6 +576,39 @@ def run_tests():
         except Exception as e:
             record("Phone Dock, Ring Labels, Weather and Scene", "FAIL", str(e))
 
+        # TEST 26: Learn is a view of the app shell, and its modules page one at a time
+        try:
+            lp = context.new_page()
+            lp.goto(f"{BASE_URL}/channels", wait_until="networkidle")
+            lp.evaluate("window.__alive = 1")
+            lp.locator('#shu-nav a.l:has-text("Learn")').click()
+            lp.wait_for_selector(".course.paged")
+            lp.wait_for_timeout(600)
+            assert lp.evaluate("window.__alive") == 1, "Channels to Learn reloaded the page"
+            shown = "() => [...document.querySelectorAll('.mod')].filter(m => m.getAttribute('hidden') === null).map(m => m.id).join(',')"
+            assert lp.evaluate(shown) == "m1", f"Learn should open on module 1 alone, showing {lp.evaluate(shown)}"
+            lp.locator('.rail a[href="#m4"]').click()
+            lp.wait_for_timeout(800)
+            assert lp.evaluate(shown) == "m4" and lp.url.endswith("#m4"), f"Course map did not page to m4: {lp.evaluate(shown)} {lp.url}"
+            lp.evaluate("document.querySelector('#m4 .next').scrollIntoView({block: 'center'})")
+            lp.locator("#m4 .next").click()
+            lp.wait_for_timeout(800)
+            top = lp.evaluate("document.querySelector('#m5 h2').getBoundingClientRect().top")
+            assert lp.evaluate(shown) == "m5" and 40 < top < 500, f"Next should land at the m5 heading, got {lp.evaluate(shown)} at y={top}"
+            lp.go_back()
+            lp.wait_for_timeout(800)
+            assert lp.evaluate(shown) == "m4", "Back should step to the previous module"
+            lp.locator('#shu-nav a.l:has-text("Points")').click()
+            lp.wait_for_timeout(900)
+            lp.locator('#shu-nav a.l:has-text("Learn")').click()
+            lp.wait_for_timeout(900)
+            assert lp.evaluate(shown) == "m4" and lp.evaluate("window.__alive") == 1, "A round trip through Points should keep the module, in place"
+            lp.screenshot(path=str(SCREENSHOTS_DIR / "26_learn_paged.png"))
+            lp.close()
+            record("Learn In-Place and Module Paging", "PASS", "Learn swaps in with no reload, shows one module, pages by map, Next and Back, keeps its place")
+        except Exception as e:
+            record("Learn In-Place and Module Paging", "FAIL", str(e))
+
         browser.close()
 
     print("\n==================================================")

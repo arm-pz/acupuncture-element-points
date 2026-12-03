@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Copy tools/shell-snippet.html (the app header, the scene backdrop and the view router) into the three app pages.
+"""Copy tools/shell-snippet.html (the app header, the scene backdrop and the view router) into the four app pages.
 
-Elements, Channels and Points are views of one app: whichever of them loads first keeps running and swaps the
-other two in without a page load. Pages stay self-contained, so the shell is copied into each. The copy differs
+Elements, Channels, Points and Learn are views of one app: whichever of them loads first keeps running and swaps
+the others in without a page load. Pages stay self-contained, so the shell is copied into each. The copy differs
 only in which page it names as its own (data-view, data-page and aria-current).
     python3 tools/sync-shell.py           # rewrite the shell blocks
     python3 tools/sync-shell.py --check   # report pages that are out of date, change nothing
@@ -11,7 +11,7 @@ import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SNIP = (ROOT / 'tools' / 'shell-snippet.html').read_text(encoding='utf-8').strip()
-PAGES = {'index': 'index.html', 'channels': 'channels.html', 'points': 'points.html'}
+PAGES = {'index': 'index.html', 'channels': 'channels.html', 'points': 'points.html', 'learn': 'learn.html'}
 BLOCK = re.compile(r'<!-- shell:start.*?<!-- shell:end -->', re.S)
 check = '--check' in sys.argv
 stale = []

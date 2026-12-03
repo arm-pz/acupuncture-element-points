@@ -393,7 +393,7 @@ a{color:inherit}
 <body>
 <!-- shell:start · generated from tools/shell-snippet.html by tools/sync-shell.py; edit there, not here -->
 <style data-shell>
-/* App shell: one header and one scene behind Elements, Channels and Points, which swap in place without a page load. */
+/* App shell: one header and one scene behind Elements, Channels, Points and Learn, which swap in place without a page load. */
 :root{--shu-nav-h:calc(51px + env(safe-area-inset-top,0px));--shu-w:1240px;--shu-pad:clamp(16px,3vw,40px)}
 html body{background:transparent}
 .shu-nav{position:fixed;inset:0 0 auto 0;z-index:400;height:var(--shu-nav-h);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -435,7 +435,7 @@ html body{background:transparent}
 .shu-scene i.on{opacity:1}
 .shu-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,16,29,.4) 0,rgba(13,16,29,.7) 44%,rgba(13,16,29,.9) 100%)}
 .shu-nav[data-view=index] + .shu-scene{visibility:hidden}
-/* Channels and Points sit under the fixed header on one shared measure. */
+/* Channels, Points and Learn sit under the fixed header on one shared measure. */
 .shu-scene ~ .wrap{max-width:var(--shu-w);padding-top:var(--shu-nav-h);padding-left:max(var(--shu-pad),env(safe-area-inset-left,0px));padding-right:max(var(--shu-pad),env(safe-area-inset-right,0px))}
 .shu-scene ~ .wrap .controls{top:var(--shu-nav-h)}
 .shu-scene ~ .wrap .colhead{top:calc(var(--shu-nav-h) - 1px)}
@@ -599,10 +599,10 @@ function renderScene(key,seed){
   return cv.toDataURL('image/jpeg',.86);
 }
 
-/* ---------- app shell: Elements, Channels and Points as views of one document ---------- */
+/* ---------- app shell: Elements, Channels, Points and Learn as views of one document ---------- */
 window.ShuAtlas=window.ShuAtlas||(function(){
 'use strict';
-var KEYS=['wood','fire','earth','metal','water'],APP={index:1,channels:1,points:1};
+var KEYS=['wood','fire','earth','metal','water'],APP={index:1,channels:1,points:1,learn:1};
 var nav=document.getElementById('shu-nav'),layers=document.querySelectorAll('#shu-scene i');
 var current=document.currentScript.getAttribute('data-page'),views={},pending={},urls={},element='',top=0;
 var live=/^https?:$/.test(location.protocol)&&!!(window.fetch&&window.DOMParser&&history.pushState);
@@ -722,7 +722,7 @@ function start(){
     var key=keyOf(location.href);
     if(key&&key!==current)show(key,location.href,false).catch(function(){location.reload()});
   });
-  /* warm the other two views once the first one has settled */
+  /* warm the other views once the first one has settled */
   var idle=window.requestIdleCallback||function(f){return setTimeout(f,900)};
   window.addEventListener('load',function(){idle(function(){
     Object.keys(APP).forEach(function(k){if(k!==current)load(k).catch(function(){})});
