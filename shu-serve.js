@@ -22,18 +22,34 @@ const pages = {
 
 // The app links between its pages by filename, so serve every routed file, and the
 // app's own pages, under their file names as well as their short routes.
+// tools/build-site.py reads both blocks, so keep the "path": "target" form on one line each.
 Object.assign(pages, {
-  '/channels': 'channels.html',
-  '/points': 'points.html',
-  '/learn': 'learn.html',
-  '/basics': 'basics.html',
-  '/study': 'study.html'
+  "/channels": "channels.html",
+  "/points": "points.html",
+  "/learn": "learn.html",
+  "/learn/practice": "study.html",
+  "/basics": "basics.html"
 });
+
+// Old addresses that now live elsewhere (301).
+const redirects = {
+  "/study": "/learn/practice",
+  "/study.html": "/learn/practice"
+};
 
 const files = new Set(Object.values(pages));
 
 http.createServer((req, res) => {
-  const url = req.url.split('?')[0];
+  const [url, query] = req.url.split('?');
+  const leaf = url.slice(url.lastIndexOf('/'));
+  const to = redirects[url] ||
+    // pages link by file name, so a link from /learn/practice to "points.html" arrives as /learn/points.html
+    (url.lastIndexOf('/') > 0 && leaf.endsWith('.html') && files.has(leaf.slice(1)) ? leaf : null);
+  if (to) {
+    res.writeHead(301, { Location: to + (query ? '?' + query : '') });
+    res.end();
+    return;
+  }
   const name = pages[url] || (files.has(url.slice(1)) ? url.slice(1) : null);
   if (!name) {
     res.writeHead(404);

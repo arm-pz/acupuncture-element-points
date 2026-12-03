@@ -7,7 +7,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     context = browser.new_context(viewport={"width": 390, "height": 844})
     page = context.new_page()
-    page.goto("https://acu.caffeinity.com/channels", wait_until="networkidle")
+    page.goto("https://shuatlas.com/channels", wait_until="networkidle")
 
     # 1. Default Mobile View
     page.screenshot(path=str(out_dir / "mobile_live_01_default.png"))

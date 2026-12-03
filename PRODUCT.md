@@ -20,7 +20,7 @@ Interactive authentic charts, not static tables: every point is shown on a real 
 
 ## Operating Context
 
-Developed as a local prototype: static HTML pages with embedded base64 images, served by `shu-serve.js` at http://127.0.0.1:4174 (routes `/` plus one per channel: `/lu`, `/li`, `/st`, `/sp`, `/ht`, `/si`, `/bl`, `/ki`, `/pc`, `/tb`, `/gb`, `/lr`, and the app pages `/channels`, `/points`, `/learn`, `/study`). Lung is already published at github.com/arm-pz/shu-points; the rest stay local until licensing is settled. Homepage role confirmed by the owner: channel launcher first, minimal prose.
+Developed as a local prototype: static HTML pages with embedded base64 images, served by `shu-serve.js` at http://127.0.0.1:4174 (routes `/` plus one per channel: `/lu`, `/li`, `/st`, `/sp`, `/ht`, `/si`, `/bl`, `/ki`, `/pc`, `/tb`, `/gb`, `/lr`, and the app pages `/channels`, `/points`, `/learn`, `/learn/practice`). Production is <https://shuatlas.com>, which replaced acu.caffeinity.com. Lung is already published at github.com/arm-pz/shu-points; the rest stay local until licensing is settled. Homepage role confirmed by the owner: channel launcher first, minimal prose.
 
 ## Capabilities and Constraints
 
