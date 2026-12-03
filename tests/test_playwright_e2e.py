@@ -11,7 +11,7 @@ if sys.stdout.encoding.lower() != 'utf-8':
     except Exception:
         pass
 
-BASE_URL = sys.argv[1] if len(sys.argv) > 1 else "https://acu.caffeinity.com"
+BASE_URL = sys.argv[1] if len(sys.argv) > 1 else "https://shuatlas.com"
 # Screenshots go to $SHU_SHOTS when set, otherwise to a temp folder, so the suite runs on any machine.
 SCREENSHOTS_DIR = pathlib.Path(os.environ.get("SHU_SHOTS") or pathlib.Path(tempfile.gettempdir()) / "shu-atlas-playwright")
 SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -190,21 +190,22 @@ def run_tests():
         except Exception as e:
             record("Learn Curriculum & Glossary (/learn)", "FAIL", str(e))
 
-        # TEST 9: Active Recall Quiz (/study)
+        # TEST 9: Active Recall Quiz (/learn/practice; the old /study address redirects there)
         try:
             t0 = time.time()
             resp = page.goto(f"{BASE_URL}/study", wait_until="networkidle")
+            assert page.url.rstrip("/").endswith("/learn/practice"), f"/study did not redirect: {page.url}"
             duration = int((time.time() - t0) * 1000)
             status = resp.status if resp else 0
 
             assert status == 200, f"Expected 200 OK, got {status}"
             quiz_cards = page.locator(".quiz, .deck, .card, main")
-            assert quiz_cards.count() > 0, "Study interface not initialized"
+            assert quiz_cards.count() > 0, "Practice interface not initialized"
 
             page.screenshot(path=str(SCREENSHOTS_DIR / "09_study_quiz.png"))
-            record("Active Recall Study Deck (/study)", "PASS", f"Quiz deck loaded with active recall interactions ({duration}ms)")
+            record("Active Recall Practice Deck (/learn/practice)", "PASS", f"Quiz deck loaded with active recall interactions ({duration}ms)")
         except Exception as e:
-            record("Active Recall Study Deck (/study)", "FAIL", str(e))
+            record("Active Recall Practice Deck (/learn/practice)", "FAIL", str(e))
 
         # TEST 10: Meridian Anatomy Chart (/lu)
         try:
@@ -371,7 +372,7 @@ def run_tests():
 
             # 5. Nav links present
             appnav_links = mob_home.locator("#shu-nav a.l")
-            assert appnav_links.count() == 5, f"Expected 5 appnav links, got {appnav_links.count()}"
+            assert appnav_links.count() == 4, f"Expected 4 appnav links (Elements, Channels, Points, Learn), got {appnav_links.count()}"
 
             mobile_context.close()
             record("Mobile Homepage Responsiveness", "PASS", "Homepage renders mobile layout with viewport tag, .phone styling and 5 elements")

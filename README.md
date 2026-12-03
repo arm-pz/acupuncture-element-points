@@ -13,7 +13,7 @@ Interactive atlas of the five Shu points across the twelve primary channels of a
 | `/points` | `points.html` | Searchable index of all sixty Shu points |
 | `/learn` | `learn.html` | Ten-module course and reference: the five names (with the Lung hand figure and Nan Jing indications), the element cycle, an element per module, cun, landmarks and a closing read |
 | `/basics` | `basics.html` | Redirect into `/learn` (old section anchors map to the matching module) |
-| `/study` | `study.html` | Recall quiz: Shu category, element and finding the point |
+| `/learn/practice` | `study.html` | Practice: recall quiz on Shu category, element and finding the point. `/study` redirects here. |
 | `/lu` | `lung-meridian-chart.html` | Lung (LU) — arm, palm view |
 | `/li` | `li-meridian-chart.html` | Large Intestine (LI) — arm, side view with the thumb forward |
 | `/st` | `st-meridian-chart.html` | Stomach (ST) — leg, front view |
@@ -33,17 +33,31 @@ Every scrolling page ends in the Caffeinity wordmark only. Edit `tools/footer-sn
 
 ## Deploy
 
-Production is the Cloudflare Worker `shu-atlas`, which serves <https://acu.caffeinity.com>. The build is `python3 tools/build-site.py` (pages, short routes, 404 and favicon embedded in `.build/worker.js`; `wrangler.jsonc` points at it) and the deploy is `npx wrangler deploy`.
+Production is the Cloudflare Worker `shu-atlas`, which serves <https://shuatlas.com>. The build is `python3 tools/build-site.py` (pages, short routes, redirects, 404, favicon, `robots.txt` and `sitemap.xml` embedded in `.build/worker.js`; `wrangler.jsonc` points at it), the checks are `node --test tests/*.test.mjs`, and the deploy is `npx wrangler deploy`.
 
-**Auto-deploy on merge** uses Cloudflare's Git integration, so no credentials live in GitHub: in the Cloudflare dashboard open Workers & Pages → `shu-atlas` → Settings → Builds → Connect, choose `arm-pz/acupuncture-element-points`, production branch `main`, build command `python3 tools/build-site.py`, deploy command `npx wrangler deploy`. Every merge to `main` then deploys.
+**Domains.** `wrangler.jsonc` attaches three custom domains to the Worker. The build adds a `<link rel="canonical">` to every page, pointing at its short route on `shuatlas.com`.
+
+| Host | Behaviour |
+|---|---|
+| `shuatlas.com` | Serves the site |
+| `www.shuatlas.com` | 301 to the same path on `shuatlas.com` |
+| `acu.caffeinity.com` | The old address. Serves the site while `LEGACY_REDIRECT` in `wrangler.jsonc` is `"off"`; 301 to the same path on `shuatlas.com` once it is `"on"` |
+
+Moving from the old address:
+1. Before the first deploy with these domains, delete any DNS records for `shuatlas.com` and `www` in that zone (registrar parking records, for example). Wrangler can't attach a custom domain over an existing record.
+2. Deploy, then run `python3 tests/test_playwright_e2e.py https://shuatlas.com`.
+3. Set `LEGACY_REDIRECT` to `"on"` and deploy again. Every `acu.caffeinity.com` link, including `#GB34`-style point links, then lands on the same page at `shuatlas.com`.
+4. In Google Search Console, verify both domains and file a Change of address from `caffeinity.com`. Keep the redirect, and keep `caffeinity.com` renewed, for at least a year.
+
+**Auto-deploy on merge** uses Cloudflare's Git integration, so no credentials live in GitHub: in the Cloudflare dashboard open Workers & Pages → `shu-atlas` → Settings → Builds → Connect, choose `arm-pz/acupuncture-element-points`, production branch `main`, build command `python3 tools/build-site.py && node --test tests/*.test.mjs`, deploy command `npx wrangler deploy`. Every merge to `main` then deploys.
 
 **Manual deploy** from a trusted machine: `tools/deploy.sh`, with `CLOUDFLARE_API_TOKEN` (Workers Scripts → Edit) and `CLOUDFLARE_ACCOUNT_ID` in `~/.config/shu-atlas/cf.env`, never in the repo.
 
 ## App shell
 
-Elements, Channels and Points are three views of one app. Whichever of them loads first keeps running: a click on another view's tab (or on "Explore the … channels") fetches that page once, mounts it in place and keeps it alive, so there is no page load, the header never moves, and each view keeps its filters, search and scroll on a round trip. The address and the Back button follow along, and `/`, `/channels` and `/points` each still open directly. Learn, Study and the chart pages stay ordinary standalone pages.
+Elements, Channels and Points are three views of one app. Whichever of them loads first keeps running: a click on another view's tab (or on "Explore the … channels") fetches that page once, mounts it in place and keeps it alive, so there is no page load, the header never moves, and each view keeps its filters, search and scroll on a round trip. The address and the Back button follow along, and `/`, `/channels` and `/points` each still open directly. Learn, Practice and the chart pages stay ordinary standalone pages.
 
-The shell is `tools/shell-snippet.html`: the fixed header, the view router, and the scene painters. The element on stage at the ring (or picked in a filter) stays behind Channels and Points as a full-height backdrop, blurred and dimmed, and leaving the ring zooms through it into that scene. On phones (700px and under) the five tabs sit in a dock at the bottom of the screen; Learn and Study carry the same dock.
+The shell is `tools/shell-snippet.html`: the fixed header, the view router, and the scene painters. The element on stage at the ring (or picked in a filter) stays behind Channels and Points as a full-height backdrop, blurred and dimmed, and leaving the ring zooms through it into that scene. On phones (700px and under) the four tabs (Elements, Channels, Points, Learn) sit in a dock at the bottom of the screen; Learn and Practice carry the same dock. Practice (`/learn/practice`) is part of Learn, so it has no tab of its own.
 
 The ring itself (`index.html`) adds three things on top of the painted scenes: moving weather for each element (fireflies, embers, dust, glints, rain) on a canvas, the two relations of the element on stage written beside their arrows (“feeds Fire”, “parts Earth”), and a little depth, the scene and the ring drifting at different rates with the pointer or the tilt of a phone (the title and its button stay still). All three switch off under reduced motion. After editing the snippet, run `python3 tools/sync-shell.py` to copy it into `index.html`, `channels.html` and `points.html` (`--check` reports stale copies). Opened from disk, or without JavaScript, the tabs are plain links and every page still works on its own.
 
@@ -61,6 +75,8 @@ node shu-serve.js
 
 Then open <http://127.0.0.1:4174>. The server maps the routes above to files and also serves each page under its file name, which is how the app pages link to one another. Pages are self-contained (styles and images embedded; the app pages load their fonts from Google Fonts), so they also open directly from disk.
 
+Checks: `python3 tools/build-site.py && node --test tests/*.test.mjs` tests the Worker (hosts, redirects, routes, canonical tags, sitemap) without a network. `python3 tests/test_playwright_e2e.py <url>` runs the browser suite against a running site.
+
 The twelve chart pages are the official meridian charts (they remain in git history). The `/lr4`-style routes still work as aliases. A point code after `#` opens the chart with that point selected, e.g. `gb-meridian-chart.html#GB34`.
 
 ## Data
@@ -69,12 +85,12 @@ The twelve chart pages are the official meridian charts (they remain in git hist
   ```
   python3 tools/sync-points.py
   ```
-  It rewrites the marked `/* points:start … */` blocks in the app chart pages (V4 + Lung), Study, Points and the home page, and the `data-pt` / `data-f` tagged names, elements and locations in Learn. It refuses to write if a channel breaks the station or element sequence, or doesn't have exactly one horary point. `python3 tools/sync-points.py --check` reports any page that is out of date without changing it.
+  It rewrites the marked `/* points:start … */` blocks in the app chart pages (V4 + Lung), Practice (`study.html`), Points and the home page, and the `data-pt` / `data-f` tagged names, elements and locations in Learn. It refuses to write if a channel breaks the station or element sequence, or doesn't have exactly one horary point. `python3 tools/sync-points.py --check` reports any page that is out of date without changing it.
 - Five Shu assignments verified against classical 五輸穴 tables and WHO-standard point lists.
 - Yin channels follow Wood → Fire → Earth → Metal → Water; Yang channels follow Metal → Water → Wood → Fire → Earth. Luo-Connecting and Xi-Cleft points are always skipped.
 - Named traps confirmed: TE Sea = TE10, LR River = LR4 and Sea = LR8, GB set = GB44/43/41/38/34.
 - Every chart's details panel has a **Cun** row (`cun` in `data/points.json`): the cun distance from a named landmark, or, for points found by a joint, bone or crease, that landmark. The distances (GB38, HT4, PC5, TB6, TB10, KI7, ST36, the 0.1-cun Wells and KI1's proportion) were checked against meandqi, acufinder and americandragon. `/learn` explains the five Shu categories, element mapping and cun measurement.
-- **Glossary tooltips:** anatomical and Shu terms (cun, proximal, malleolus, Jing-Well, horary point…) get a dotted underline and a hover/tap definition in chart-panel locations, Learn and Study. The terms live in one place, `tools/glossary-snippet.html`; after editing it, run `python3 tools/sync-glossary.py` to copy it into every page (pages stay self-contained).
+- **Glossary tooltips:** anatomical and Shu terms (cun, proximal, malleolus, Jing-Well, horary point…) get a dotted underline and a hover/tap definition in chart-panel locations, Learn and Practice. The terms live in one place, `tools/glossary-snippet.html`; after editing it, run `python3 tools/sync-glossary.py` to copy it into every page (pages stay self-contained).
 - No per-point outbound links, by design.
 
 ## Licensing
