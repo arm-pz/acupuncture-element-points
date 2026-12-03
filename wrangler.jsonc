@@ -1,8 +1,18 @@
 {
-  // Worker behind the custom domain acu.caffeinity.com. Built by tools/build-site.py.
+  // Worker behind shuatlas.com. Built by tools/build-site.py.
   "name": "shu-atlas",
   "main": ".build/worker.js",
   "compatibility_date": "2026-06-01",
   "workers_dev": false,
-  "preview_urls": false
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "shuatlas.com", "custom_domain": true },
+    { "pattern": "www.shuatlas.com", "custom_domain": true },
+    { "pattern": "acu.caffeinity.com", "custom_domain": true }
+  ],
+  "vars": {
+    // "off": acu.caffeinity.com keeps serving the site. Set to "on" once shuatlas.com is verified,
+    // and every acu.caffeinity.com address answers with a 301 to the same path on shuatlas.com.
+    "LEGACY_REDIRECT": "off"
+  }
 }

@@ -729,7 +729,6 @@ new_html = f'''<!doctype html>
     <li><a class="l" href="channels.html" aria-current="page">Channels</a></li>
     <li><a class="l" href="points.html">Points</a></li>
     <li><a class="l" href="learn.html">Learn</a></li>
-    <li><a class="l" href="study.html">Study</a></li>
   </ul>
 </nav>
 
