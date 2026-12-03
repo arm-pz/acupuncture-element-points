@@ -26,10 +26,13 @@ channel_meta = {
     'BL': {'limb': 'foot', 'yy': 'yang', 'el': 'water', 'name': 'Bladder', 'hz': '足太陽膀胱經', 'file': 'bl-meridian-chart.html'}
 }
 
-# Read original channels.html to extract fonts
+# Carry over only the embedded @font-face rules from the current channels.html. Slicing everything
+# before ':root' also copied the old doctype and <head> into the new <style>, stacking one more head
+# on the page each run (and the stray text swallowed the first @font-face, so Jost never loaded).
 orig_html = (ROOT / 'channels.html').read_text(encoding='utf-8')
-font_end = orig_html.find(':root')
-font_block = orig_html[:font_end]
+font_faces = re.findall(r'@font-face\{[^}]*\}', orig_html)
+font_block = ''.join(f + '\n' for f in font_faces)
+assert '<' not in font_block, 'font block must be CSS only'
 
 # Read footer snippet
 footer_snippet = (ROOT / 'tools' / 'footer-snippet.html').read_text(encoding='utf-8').strip()
@@ -707,9 +710,9 @@ new_html = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d101d">
+<meta name="theme-color" content="#10131f">
 <title>Channels · Shu Atlas</title>
-<meta name="description" content="An interactive transit atlas of the five Shu points across the twelve primary channels — twelve routes, sixty stations, one click to each chart.">
+<meta name="description" content="An interactive atlas of the five Shu points on the twelve primary channels — twelve routes, sixty stations, one click to each chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&display=swap">

@@ -13,9 +13,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SNIP = (ROOT / 'tools' / 'shell-snippet.html').read_text(encoding='utf-8').strip()
 PAGES = {'index': 'index.html', 'channels': 'channels.html', 'points': 'points.html'}
 BLOCK = re.compile(r'<!-- shell:start.*?<!-- shell:end -->', re.S)
+HEAD_TAGS = {r'<!doctype[\s>]': (1, 1), r'<head[\s>]': (0, 1), r'<title[\s>]': (1, 1),
+             r'<meta[^>]*name="theme-color"': (1, 1), r'<meta[^>]*name="description"': (0, 1)}
 check = '--check' in sys.argv
 stale = []
 for key, name in PAGES.items():
+    # The router takes each view's title and theme-color from its page, so a page needs exactly one head.
+    # A stacked head (a script prepending a new one) would otherwise go unnoticed: browsers read it as CSS text.
+    lower = (ROOT / name).read_text(encoding='utf-8').lower()
+    for tag, (lo, hi) in HEAD_TAGS.items():
+        n = len(re.findall(tag, lower))
+        if not lo <= n <= hi:
+            sys.exit(f'{name}: {n} × {tag.split("[")[0]}, expected {lo if lo == hi else f"at most {hi}"}; the page has a duplicated head')
     block = (SNIP.replace('data-view="index"', f'data-view="{key}"')
                  .replace('data-page="index"', f'data-page="{key}"')
                  .replace(f'<a class="l" href="{name}">', f'<a class="l" href="{name}" aria-current="page">'))
