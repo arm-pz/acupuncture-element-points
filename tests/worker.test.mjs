@@ -73,3 +73,13 @@ test("unknown paths are 404 and the nav no longer has a Study tab", async () => 
   const html = await (await get("https://shuatlas.com/channels")).text();
   assert.ok(!html.includes('href="study.html">Study</a>'));
 });
+
+test("assetlinks.json vouches for the Android app", async () => {
+  const r = await get("https://shuatlas.com/.well-known/assetlinks.json");
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("content-type"), "application/json");
+  const [stmt] = await r.json();
+  assert.deepEqual(stmt.relation, ["delegate_permission/common.handle_all_urls"]);
+  assert.equal(stmt.target.package_name, "com.shuatlas.app");
+  assert.match(stmt.target.sha256_cert_fingerprints[0], /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+});

@@ -1,0 +1,65 @@
+// Trusted Web Activity: the app opens https://shuatlas.com full screen in the user's browser engine.
+// Content updates with every deploy of the site; this shell only changes when this folder does.
+plugins {
+    id 'com.android.application'
+}
+
+def host = 'shuatlas.com'
+
+android {
+    namespace 'com.shuatlas.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.shuatlas.app'
+        minSdk 24
+        targetSdk 36
+        // CI passes the run number and a date-stamped name, so every merge to main is a newer version.
+        versionCode((project.findProperty('versionCode') ?: '1') as int)
+        versionName(project.findProperty('versionName') ?: '1.0.0-dev')
+
+        manifestPlaceholders = [
+            hostName       : host,
+            defaultUrl     : "https://${host}/",
+            launcherName   : 'Shu Atlas',
+            themeColor     : '#10131F',
+            navigationColor: '#10131F',
+            backgroundColor: '#10131F',
+        ]
+        resValue 'string', 'app_name', 'Shu Atlas'
+        resValue 'string', 'asset_statements', """
+            [{ "relation": ["delegate_permission/common.handle_all_urls"],
+               "target": { "namespace": "web", "site": "https://${host}" } }]
+        """.trim()
+    }
+
+    signingConfigs {
+        release {
+            // Supplied by the GitHub workflow from repository secrets; never committed.
+            def ks = System.getenv('ANDROID_KEYSTORE_PATH')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (System.getenv('ANDROID_KEYSTORE_PATH')) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

@@ -53,6 +53,18 @@ Moving from the old address:
 
 **Manual deploy** from a trusted machine: `tools/deploy.sh`, with `CLOUDFLARE_API_TOKEN` (Workers Scripts → Edit) and `CLOUDFLARE_ACCOUNT_ID` in `~/.config/shu-atlas/cf.env`, never in the repo.
 
+## Android app
+
+`android/` is a Trusted Web Activity: a small Android shell (`com.shuatlas.app`) that opens <https://shuatlas.com> full screen in the phone's Chrome engine, falling back to a WebView without one. The pages come from the live site, so every site deploy reaches the app without a reinstall.
+
+**Release on every merge.** `.github/workflows/android-release.yml` runs on each push to `main` (and by hand from the Actions tab). It builds a signed `shu-atlas.apk` (install directly) and `shu-atlas.aab` (Google Play), and publishes them as a GitHub Release tagged `android-v1.0.<run>`. The run number is the `versionCode`, so each release installs over the last. The newest APK is always at <https://github.com/arm-pz/acupuncture-element-points/releases/latest/download/shu-atlas.apk>.
+
+**Signing.** The workflow reads four repository secrets: `ANDROID_KEYSTORE_BASE64` (the `.jks` file, base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Keep the keystore backed up outside GitHub: installed copies only accept updates signed with the same key.
+
+**Full screen needs `/.well-known/assetlinks.json`.** The Worker serves `android/assetlinks.json` there; it lists the signing certificate's SHA-256. Until the site is deployed with it, the app shows a thin browser bar at the top. If you publish on Google Play with Play App Signing, add Play's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to `sha256_cert_fingerprints` and deploy the site.
+
+**Build locally** (Android SDK required): `cd android && ./gradlew assembleRelease`. Without the signing variables the release APK comes out unsigned.
+
 ## App shell
 
 Elements, Channels, Points, Learn and Practice are five views of one app. Whichever of them loads first keeps running: a click on another view's tab (or on "Explore the … channels") fetches that page once, mounts it in place and keeps it alive, so there is no page load, the header never moves, and each view keeps its filters, search and scroll on a round trip. The address and the Back button follow along, and `/`, `/channels` and `/points` each still open directly. Practice sits one folder down at `/learn/practice` and has no tab of its own (Learn's tab stays lit there); the shell reads every link from the site root, so it can swap in from, and out to, any view. The chart pages stay ordinary standalone pages.

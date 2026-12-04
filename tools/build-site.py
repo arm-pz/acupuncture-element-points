@@ -23,6 +23,8 @@ OUT.mkdir(exist_ok=True)
 
 pages = {p.name: p.read_text(encoding='utf-8') for p in sorted(ROOT.glob('*.html'))}
 favicon = (ROOT / 'favicon.svg').read_text(encoding='utf-8')
+# Digital Asset Links: lets the Android app (android/) open the site full screen, without a URL bar.
+assetlinks = json.dumps(json.loads((ROOT / 'android' / 'assetlinks.json').read_text(encoding='utf-8')))
 
 # Short routes come from shu-serve.js so the dev server and the live site never drift apart.
 js = (ROOT / 'shu-serve.js').read_text(encoding='utf-8')
@@ -59,6 +61,7 @@ const REDIRECTS = {json.dumps(redirects)};
 const FAVICON = {json.dumps(favicon)};
 const SITEMAP = {json.dumps(sitemap)};
 const ROBOTS = {json.dumps(robots)};
+const ASSETLINKS = {json.dumps(assetlinks)};
 const SITE = {json.dumps(SITE)};
 const REDIRECT_HOSTS = {json.dumps(REDIRECT_HOSTS)};
 const LEGACY_HOSTS = {json.dumps(LEGACY_HOSTS)};
@@ -87,6 +90,7 @@ export default {{
     const leaf = path.slice(path.lastIndexOf("/"));
     if (path.lastIndexOf("/") > 0 && ROUTES[leaf] && leaf.endsWith(".html")) return moved(url.origin + leaf + url.search);
     if (path === "/favicon.svg") return new Response(FAVICON, {{ headers: {{ "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" }} }});
+    if (path === "/.well-known/assetlinks.json") return new Response(ASSETLINKS, {{ headers: {{ "content-type": "application/json", "cache-control": "public, max-age=3600" }} }});
     if (path === "/robots.txt") return new Response(ROBOTS, {{ headers: {{ "content-type": "text/plain" }} }});
     if (path === "/sitemap.xml") return new Response(SITEMAP, {{ headers: {{ "content-type": "application/xml" }} }});
     return new Response(PAGES["404.html"], {{ status: 404, headers: HEADERS }});
