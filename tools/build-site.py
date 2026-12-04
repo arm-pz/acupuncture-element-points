@@ -98,4 +98,6 @@ export default {{
 }};
 """
 (OUT / 'worker.js').write_text(worker, encoding='utf-8')
+# The same site for the offline Android app: tools/build-app-assets.py packs it into android/.
+(OUT / 'site.json').write_text(json.dumps({'pages': pages, 'routes': routes, 'redirects': redirects, 'favicon': favicon}, ensure_ascii=False), encoding='utf-8')
 print(f'.build/worker.js: {len(pages)} pages, {len(routes)} routes, {len(redirects)} redirects, {len(worker)//1024} KiB')

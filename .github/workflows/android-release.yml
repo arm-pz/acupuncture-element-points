@@ -1,5 +1,6 @@
-# Builds the Android app (android/, a Trusted Web Activity for shuatlas.com) on every push to main
-# and publishes it as a GitHub Release with the signed APK (sideload) and AAB (Play Store).
+# Builds the offline Android app (android/: the whole site packed into a WebView app) on every push
+# to main, so each release carries the latest content, and publishes it as a GitHub Release with the
+# signed APK (install directly) and AAB (Play Store).
 # Signing key comes from repository secrets; see "Android app" in README.md.
 name: Android release
 
@@ -30,6 +31,16 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pack the site into the app
+        run: |
+          python3 tools/build-site.py
+          node --test tests/*.test.mjs
+          python3 tools/build-app-assets.py
 
       - name: Check signing secrets
         env:
@@ -73,19 +84,23 @@ jobs:
           got=$("$apksigner" verify --print-certs "$RUNNER_TEMP/out/shu-atlas.apk" | sed -n 's/.*SHA-256 digest: //p' | head -1 | tr a-f A-F | sed 's/../&:/g; s/:$//')
           echo "APK certificate: $got"
           if ! grep -q "$got" android/assetlinks.json; then
-            echo "::warning::The signing certificate is not in android/assetlinks.json, so the app will show a browser bar. Add $got there."
+            echo "::warning::The signing certificate is not in android/assetlinks.json, so shuatlas.com links won't open in the app. Add $got there."
           fi
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="Built from ${GITHUB_SHA::7}: $(git log -1 --format=%s)
+          notes="Shu Atlas by Caffeinity: the five Shu points of the twelve channels, for Android. Works offline.
 
-          - **shu-atlas.apk**: install directly on an Android phone (allow installs from your browser or Files app).
-          - **shu-atlas.aab**: upload to Google Play Console."
+          Built from ${GITHUB_SHA::7}: $(git log -1 --format=%s)
+
+          - **shu-atlas.apk**: install directly on an Android phone (allow installs from your browser or Files app). Installing a newer one keeps your progress.
+          - **shu-atlas.aab**: upload to Google Play Console.
+
+          © Caffeinity"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$RUNNER_TEMP"/out/* --clobber
           else
-            gh release create "$TAG" "$RUNNER_TEMP"/out/* --title "Shu Atlas for Android $VERSION_NAME" --notes "$notes" --target "$GITHUB_SHA" --latest
+            gh release create "$TAG" "$RUNNER_TEMP"/out/* --title "Shu Atlas by Caffeinity $VERSION_NAME" --notes "$notes" --target "$GITHUB_SHA" --latest
           fi
