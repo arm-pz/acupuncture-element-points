@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.shuatlas.app",
+      "sha256_cert_fingerprints": [
+        "16:B9:0A:A4:8D:FC:86:0A:AB:45:BB:70:FD:71:AB:D5:55:61:18:9C:88:CE:57:BA:5A:BE:48:84:A3:F0:98:D0"
+      ]
+    }
+  }
+]
