@@ -609,6 +609,51 @@ def run_tests():
         except Exception as e:
             record("Learn In-Place and Module Paging", "FAIL", str(e))
 
+        # TEST 27: Practice is a view of the app shell too, at /learn/practice, under the Learn tab
+        try:
+            pp = context.new_page()
+            errors = []
+            pp.on("pageerror", lambda e: errors.append(str(e)))
+            pp.goto(f"{BASE_URL}/points", wait_until="networkidle")
+            pp.evaluate("window.__alive = 1")
+            pp.locator('#shu-nav a.l:has-text("Learn")').click()
+            pp.wait_for_selector(".course.paged")
+            pp.locator('.rail a[href="#m9"]').click()
+            pp.wait_for_timeout(700)
+            pp.locator("#m9 .next").click()
+            pp.wait_for_selector("#card .opt")
+            pp.wait_for_timeout(500)
+            assert pp.evaluate("window.__alive") == 1, "Learn to Practice reloaded the page"
+            assert pp.url.rstrip("/").endswith("/learn/practice"), f"Practice should sit at /learn/practice, got {pp.url}"
+            assert pp.locator("#shu-nav a.l[aria-current=page]").inner_text() == "Learn", "The Learn tab should be current on Practice"
+            assert pp.evaluate("typeof window.next === 'undefined' && typeof window.CH === 'undefined'"), "Practice leaked its names onto window"
+            pp.keyboard.press("1")
+            pp.wait_for_timeout(200)
+            assert pp.locator("#card .fb").count() == 1, "Key 1 should answer the question"
+            pp.locator('#shu-nav a.l:has-text("Points")').click()
+            pp.wait_for_timeout(900)
+            pp.locator("#q").fill("Wood")
+            pp.locator("#q").press("Enter")
+            pp.wait_for_timeout(300)
+            assert pp.locator("#q").input_value() == "Wood" and "points" in pp.url, "Enter on Points was taken by Practice"
+            pp.go_back()
+            pp.wait_for_timeout(900)
+            assert pp.url.rstrip("/").endswith("/learn/practice") and pp.locator("#card .opt").count() > 0, "Back should return to Practice"
+            assert pp.evaluate("window.__alive") == 1 and not errors, f"Page reloaded or errors: {errors}"
+            pp.screenshot(path=str(SCREENSHOTS_DIR / "27_practice_in_shell.png"))
+            pp.close()
+            dp = context.new_page()
+            dp.goto(f"{BASE_URL}/learn/practice", wait_until="networkidle")
+            dp.evaluate("window.__alive = 1")
+            dp.locator('#shu-nav a.l:has-text("Channels")').click()
+            dp.wait_for_timeout(1000)
+            assert dp.evaluate("window.__alive") == 1 and dp.locator(".map .route").count() == 12, "Practice landing should reach Channels in place"
+            assert "/learn/" not in dp.url, f"Channels should sit at the site root, got {dp.url}"
+            dp.close()
+            record("Practice In-Place View", "PASS", "Practice swaps in at /learn/practice under the Learn tab; keys stay with it; Back and a Practice landing work")
+        except Exception as e:
+            record("Practice In-Place View", "FAIL", str(e))
+
         browser.close()
 
     print("\n==================================================")

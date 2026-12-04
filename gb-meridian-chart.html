@@ -1193,6 +1193,8 @@ if(document.readyState==='complete')idle(show);else window.addEventListener('loa
 <script>
 (function(){
   'use strict';
+  // Learn and Practice both carry this block and can share one document (the app shell): the first copy serves both.
+  if(window.ShuGloss) return;
   // [group, term, hanzi, definition, aliases (regex fragments, matched case-insensitively)]
   var G = [
     ['Measurement','Cun','寸','A proportional unit for locating points: about the width of the patient’s own thumb, so it scales with the body. Ten fen make one cun.',['cun']],
@@ -1326,7 +1328,7 @@ if(document.readyState==='complete')idle(show);else window.addEventListener('loa
   function show(el){
     var g = G[+el.dataset.g]; if(!g) return;
     clearTimeout(timer);
-    if(!tip.parentNode) document.body.appendChild(tip);
+    if(!tip.isConnected) document.body.appendChild(tip);
     if(open && open !== el){ open.setAttribute('aria-expanded', 'false'); open.removeAttribute('aria-describedby'); }
     open = el; openedAt = Date.now(); el.setAttribute('aria-expanded', 'true'); el.setAttribute('aria-describedby', 'gl-tip');
     tip.innerHTML = '<span class="gl-tip-k"></span><span class="gl-tip-t"></span><span class="gl-tip-d"></span>';

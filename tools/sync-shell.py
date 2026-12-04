@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Copy tools/shell-snippet.html (the app header, the scene backdrop and the view router) into the four app pages.
+"""Copy tools/shell-snippet.html (the app header, the scene backdrop and the view router) into the five app pages.
 
-Elements, Channels, Points and Learn are views of one app: whichever of them loads first keeps running and swaps
+Elements, Channels, Points, Learn and Practice are views of one app: whichever of them loads first keeps running and swaps
 the others in without a page load. Pages stay self-contained, so the shell is copied into each. The copy differs
 only in which page it names as its own (data-view, data-page and aria-current).
     python3 tools/sync-shell.py           # rewrite the shell blocks
@@ -11,7 +11,9 @@ import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SNIP = (ROOT / 'tools' / 'shell-snippet.html').read_text(encoding='utf-8').strip()
-PAGES = {'index': 'index.html', 'channels': 'channels.html', 'points': 'points.html', 'learn': 'learn.html'}
+PAGES = {'index': 'index.html', 'channels': 'channels.html', 'points': 'points.html', 'learn': 'learn.html', 'practice': 'study.html'}
+# Practice has no tab of its own: it is part of Learn, so Learn's tab is the current one there.
+TAB = {'practice': 'learn.html'}
 BLOCK = re.compile(r'<!-- shell:start.*?<!-- shell:end -->', re.S)
 HEAD_TAGS = {r'<!doctype[\s>]': (1, 1), r'<head[\s>]': (0, 1), r'<title[\s>]': (1, 1),
              r'<meta[^>]*name="theme-color"': (1, 1), r'<meta[^>]*name="description"': (0, 1)}
@@ -27,7 +29,7 @@ for key, name in PAGES.items():
             sys.exit(f'{name}: {n} × {tag.split("[")[0]}, expected {lo if lo == hi else f"at most {hi}"}; the page has a duplicated head')
     block = (SNIP.replace('data-view="index"', f'data-view="{key}"')
                  .replace('data-page="index"', f'data-page="{key}"')
-                 .replace(f'<a class="l" href="{name}">', f'<a class="l" href="{name}" aria-current="page">'))
+                 .replace(f'<a class="l" href="{TAB.get(key, name)}">', f'<a class="l" href="{TAB.get(key, name)}" aria-current="page">'))
     p = ROOT / name
     s = p.read_text(encoding='utf-8')
     if not BLOCK.search(s):

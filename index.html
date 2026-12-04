@@ -229,7 +229,7 @@ html,body{height:100%;height:100dvh}
 
 <!-- shell:start · generated from tools/shell-snippet.html by tools/sync-shell.py; edit there, not here -->
 <style data-shell>
-/* App shell: one header and one scene behind Elements, Channels, Points and Learn, which swap in place without a page load. */
+/* App shell: one header and one scene behind Elements, Channels, Points, Learn and Practice, which swap in place without a page load. */
 :root{--shu-nav-h:calc(51px + env(safe-area-inset-top,0px));--shu-w:1240px;--shu-pad:clamp(16px,3vw,40px)}
 html body{background:transparent}
 .shu-nav{position:fixed;inset:0 0 auto 0;z-index:400;height:var(--shu-nav-h);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -271,7 +271,7 @@ html body{background:transparent}
 .shu-scene i.on{opacity:1}
 .shu-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,16,29,.4) 0,rgba(13,16,29,.7) 44%,rgba(13,16,29,.9) 100%)}
 .shu-nav[data-view=index] + .shu-scene{visibility:hidden}
-/* Channels, Points and Learn sit under the fixed header on one shared measure. */
+/* Channels, Points, Learn and Practice sit under the fixed header on one shared measure. */
 .shu-scene ~ .wrap{max-width:var(--shu-w);padding-top:var(--shu-nav-h);padding-left:max(var(--shu-pad),env(safe-area-inset-left,0px));padding-right:max(var(--shu-pad),env(safe-area-inset-right,0px))}
 .shu-scene ~ .wrap .controls{top:var(--shu-nav-h)}
 .shu-scene ~ .wrap .colhead{top:calc(var(--shu-nav-h) - 1px)}
@@ -435,14 +435,18 @@ function renderScene(key,seed){
   return cv.toDataURL('image/jpeg',.86);
 }
 
-/* ---------- app shell: Elements, Channels, Points and Learn as views of one document ---------- */
+/* ---------- app shell: Elements, Channels, Points, Learn and Practice as views of one document ---------- */
 window.ShuAtlas=window.ShuAtlas||(function(){
 'use strict';
-var KEYS=['wood','fire','earth','metal','water'],APP={index:1,channels:1,points:1,learn:1};
+var KEYS=['wood','fire','earth','metal','water'],APP={index:1,channels:1,points:1,learn:1,practice:1};
+/* Practice lives one folder down, at learn/practice (its file is study.html), and counts as part of Learn in the tabs */
+var PATH={practice:'learn/practice'},TAB={practice:'learn'};
 var nav=document.getElementById('shu-nav'),layers=document.querySelectorAll('#shu-scene i');
 var current=document.currentScript.getAttribute('data-page'),views={},pending={},urls={},element='',top=0;
 var live=/^https?:$/.test(location.protocol)&&!!(window.fetch&&window.DOMParser&&history.pushState);
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* the site root: pages link to each other by file name from here, whichever folder the address is in */
+var ROOT=location.pathname.replace(current==='practice'?/(learn\/practice\/?|[^\/]*)$/:/[^\/]*$/,''),BASE=new URL(ROOT,location.href).href;
 
 /* scenes are painted once per element and shared by the ring and the backdrop */
 function scene(key){return urls[key]||(urls[key]=renderScene(key,101+KEYS.indexOf(key)*37))}
@@ -458,13 +462,19 @@ function setElement(key){
   showScene();
 }
 
+/* a link's address, read from the site root (a bare #hash stays on the page it is on) */
+function urlOf(a){
+  var raw=a.getAttribute('href')||'';
+  try{return new URL(raw,raw.charAt(0)==='#'?location.href:BASE)}catch(e){return null}
+}
 function keyOf(href){
-  var u;try{u=new URL(href,location.href)}catch(e){return null}
-  var dir=function(p){return p.slice(0,p.lastIndexOf('/')+1)};
-  if(u.origin!==location.origin||dir(u.pathname)!==dir(location.pathname))return null;
-  var f=u.pathname.slice(u.pathname.lastIndexOf('/')+1).replace(/\.html$/,'')||'index';
+  var u;try{u=typeof href==='string'?new URL(href,BASE):href}catch(e){return null}
+  if(!u||u.origin!==location.origin||u.pathname.indexOf(ROOT)!==0)return null;
+  var f=u.pathname.slice(ROOT.length).replace(/\/+$/,'').replace(/\.html$/,'')||'index';
+  if(f==='study'||f===PATH.practice)f='practice';
   return APP[f]?f:null;
 }
+function hrefOf(key,u){return PATH[key]?BASE+PATH[key]+u.search+u.hash:u.href}
 function isShell(n){return n.nodeType===1&&n.hasAttribute('data-shell')}
 function stylesIn(root){return [].slice.call(root.querySelectorAll('style:not([data-shell])'))}
 function themeOf(doc){var m=doc.querySelector('meta[name="theme-color"]');return m?m.getAttribute('content'):''}
@@ -477,7 +487,7 @@ function adopt(){
 /* every other view is fetched once, then kept alive: its filters, search and scroll survive a round trip */
 function load(key){
   if(views[key])return Promise.resolve(views[key]);
-  return pending[key]||(pending[key]=fetch(key+'.html',{credentials:'same-origin'}).then(function(r){
+  return pending[key]||(pending[key]=fetch(BASE+(PATH[key]||key+'.html'),{credentials:'same-origin'}).then(function(r){
     if(!r.ok)throw new Error(r.status);return r.text();
   }).then(function(html){
     var doc=new DOMParser().parseFromString(html,'text/html');
@@ -513,7 +523,7 @@ function swap(view){
 function mark(){
   nav.setAttribute('data-view',current);
   [].forEach.call(nav.querySelectorAll('a.l'),function(a){
-    if(keyOf(a.href)===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    if(keyOf(urlOf(a))===(TAB[current]||current))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
 }
 function show(key,href,push){
@@ -536,15 +546,15 @@ function onClick(e){
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   var a=e.target.closest&&e.target.closest('a[href]');
   if(!a||a.target||a.hasAttribute('download'))return;
-  var key=keyOf(a.href);if(!key)return;
+  var u=urlOf(a),key=u&&keyOf(u);if(!key)return;
+  var href=hrefOf(key,u);
   if(key===current){
-    if(a.href===location.href){e.preventDefault();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'})}
-    else if(new URL(a.href).hash)return;      /* an in-page filter link: the browser handles it */
-    else{e.preventDefault();history.pushState({shu:key},'',a.href);window.dispatchEvent(new Event('hashchange'))}
+    if(href===location.href){e.preventDefault();window.scrollTo({top:0,behavior:reduced?'auto':'smooth'})}
+    else if(u.hash)return;      /* an in-page filter link: the browser handles it */
+    else{e.preventDefault();history.pushState({shu:key},'',href);window.dispatchEvent(new Event('hashchange'))}
     return;
   }
   e.preventDefault();
-  var href=a.href;
   show(key,href,true).catch(function(){location.href=href});
 }
 function start(){

@@ -9,7 +9,8 @@ import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SNIP = (ROOT / 'tools' / 'glossary-snippet.html').read_text(encoding='utf-8').strip()
-PAGES = ['learn.html', 'study.html'] + sorted(p.name for p in ROOT.glob('*meridian-chart.html'))
+# The Conception Vessel chart (cv-meridian-chart.html) has no glossary block yet, so it is left out.
+PAGES = ['learn.html', 'study.html'] + sorted(p.name for p in ROOT.glob('*meridian-chart.html') if p.name != 'cv-meridian-chart.html')
 BLOCK = re.compile(r'<!-- gloss:start.*?<!-- gloss:end -->', re.S)
 
 changed = 0
