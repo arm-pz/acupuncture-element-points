@@ -55,15 +55,17 @@ Moving from the old address:
 
 ## Android app
 
-`android/` is a Trusted Web Activity: a small Android shell (`com.shuatlas.app`) that opens <https://shuatlas.com> full screen in the phone's Chrome engine, falling back to a WebView without one. The pages come from the live site, so every site deploy reaches the app without a reinstall.
+`android/` is an offline Android app (`com.shuatlas.app`, "Shu Atlas by Caffeinity"). Every page, the short routes and the fonts are packed into the app, and a WebView shows them as if they came from `https://shuatlas.com` (`MainActivity.java` mirrors the Worker's routing). The app needs no connection, even on first launch, and keeps the site's links, Back button and saved progress. Outside links (references) open in the phone's browser.
 
-**Release on every merge.** `.github/workflows/android-release.yml` runs on each push to `main` (and by hand from the Actions tab). It builds a signed `shu-atlas.apk` (install directly) and `shu-atlas.aab` (Google Play), and publishes them as a GitHub Release tagged `android-v1.0.<run>`. The run number is the `versionCode`, so each release installs over the last. The newest APK is always at <https://github.com/arm-pz/acupuncture-element-points/releases/latest/download/shu-atlas.apk>.
+**Packing the site.** `python3 tools/build-site.py` also writes `.build/site.json`; `python3 tools/build-app-assets.py` turns it into `android/app/src/main/assets/` (generated, not committed). It downloads the Google Fonts the pages link to, keeping the latin subsets and only the Chinese characters the pages use. The app build stops with that command if the assets are missing.
+
+**Release on every merge.** `.github/workflows/android-release.yml` runs on each push to `main` (and by hand from the Actions tab). It packs the site, runs the Worker tests, builds a signed `shu-atlas.apk` (install directly) and `shu-atlas.aab` (Google Play), and publishes them as a GitHub Release "Shu Atlas by Caffeinity" tagged `android-v1.0.<run>`. The run number is the `versionCode`, so each release installs over the last and keeps the user's progress. The content is fixed at build time: a phone gets new content by installing a newer release (Google Play does this automatically). The newest APK is always at <https://github.com/arm-pz/acupuncture-element-points/releases/latest/download/shu-atlas.apk>.
 
 **Signing.** The workflow reads four repository secrets: `ANDROID_KEYSTORE_BASE64` (the `.jks` file, base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Keep the keystore backed up outside GitHub: installed copies only accept updates signed with the same key.
 
-**Full screen needs `/.well-known/assetlinks.json`.** The Worker serves `android/assetlinks.json` there; it lists the signing certificate's SHA-256. Until the site is deployed with it, the app shows a thin browser bar at the top. If you publish on Google Play with Play App Signing, add Play's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to `sha256_cert_fingerprints` and deploy the site.
+**Opening shuatlas.com links in the app.** The Worker serves `android/assetlinks.json` at `/.well-known/assetlinks.json`, listing the signing certificate's SHA-256, so Android can send shuatlas.com links to the app. If you publish on Google Play with Play App Signing, add Play's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) there and deploy the site.
 
-**Build locally** (Android SDK required): `cd android && ./gradlew assembleRelease`. Without the signing variables the release APK comes out unsigned.
+**Build locally** (Android SDK required): `python3 tools/build-site.py && python3 tools/build-app-assets.py && cd android && ./gradlew assembleRelease`. Without the signing variables the release APK comes out unsigned.
 
 ## App shell
 
