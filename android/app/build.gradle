@@ -10,7 +10,8 @@ android {
 
     defaultConfig {
         applicationId 'com.shuatlas.app'
-        minSdk 24
+        // 22 = Android 5.1, so older phones such as the BlackBerry Priv (5.1/6.0) can install it too.
+        minSdk 22
         targetSdk 36
         // CI passes the run number and a date-stamped name, so every merge to main is a newer version.
         versionCode((project.findProperty('versionCode') ?: '1') as int)
