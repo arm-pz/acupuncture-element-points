@@ -216,7 +216,17 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-            Uri u = req.getUrl();
+            return handleLink(view, req.getUrl());
+        }
+
+        // Android 6 and older only call this version.
+        @Override
+        @SuppressWarnings("deprecation")
+        public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            return handleLink(view, Uri.parse(url));
+        }
+
+        private boolean handleLink(WebView view, Uri u) {
             if (isSite(u)) {
                 String to = redirectFor(u);
                 if (to == null) return false;
