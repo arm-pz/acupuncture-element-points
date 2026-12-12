@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shu Atlas Books</title>
+<meta name="claude:search" content="A mobile-first bookshop page for acupuncture books in Malayalam, with an English switch. Readers add books to a cart, choose pickup at a stockist or tracked post, see postage per copy, then pay by UPI and send the order as a prefilled WhatsApp message. Dark midnight design with coloured book covers, like a small publisher's online store.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Noto+Sans+Malayalam:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#10131f;--panel:#171b2b;--ink:#f2f0ea;--ink2:#9aa4bb;--hair:rgba(242,240,234,.13);--hair2:rgba(242,240,234,.26);--earth:#e8c273;--earthD:#d99a2b;--fire:#f2968a;--wood:#83c7a3;--water:#93b8f0;--metal:#dfd9cb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,"Noto Sans Malayalam",system-ui,sans-serif;overflow-x:clip}
+:lang(ml) body,body.ml{font-family:"Noto Sans Malayalam",Jost,system-ui,sans-serif}
+a{color:var(--earth)}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:rgba(16,19,31,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--hair);padding:10px max(5vw,16px)}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:500;font-size:18px;letter-spacing:.02em;margin-right:auto}
+.brand span{color:var(--ink2);font-weight:400}
+button,.btn{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--hair2);background:transparent;color:var(--ink);padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.primary{background:var(--earth);border-color:var(--earth);color:#10131f;font-weight:600}
+.wa{background:var(--wood);border-color:var(--wood);color:#10131f;font-weight:600}
+.btn[aria-disabled=true],button:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:flex;border:1px solid var(--hair2);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:48px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.count{background:var(--fire);color:#10131f;border-radius:99px;padding:0 8px;font-weight:600;font-size:14px}
+.preview{background:#2a2414;color:var(--earth);border-bottom:1px solid var(--hair);padding:10px max(5vw,16px);font-size:14px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;font-weight:500;margin:0 0 10px}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.1;font-weight:500;margin:0 0 16px}
+.lead{color:var(--ink2);max-width:62ch;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--hair);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card svg{width:100%;height:auto;display:block;border-radius:6px}
+.card h3{font-size:17px;font-weight:500;margin:0;line-height:1.3}
+.meta{color:var(--ink2);font-size:14px;margin:0}
+.price{font-size:22px;color:var(--earth);font-weight:500}
+.tag{font-size:13px;color:var(--ink2)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qty{display:flex;align-items:center;border:1px solid var(--hair2);border-radius:8px}
+.qty button{border:0;min-width:44px;padding:0}
+.qty output{min-width:28px;text-align:center}
+.bundle{margin-top:16px;border-color:var(--earthD);flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.lines{list-style:none;margin:0 0 16px;padding:0}
+.lines li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)}
+.empty{color:var(--ink2)}
+fieldset{border:1px solid var(--hair);border-radius:12px;padding:14px;margin:0 0 16px}
+legend{padding:0 6px;color:var(--ink2);font-size:14px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:8px;cursor:pointer}
+.opt:has(input:checked){background:rgba(232,194,115,.1)}
+.opt input{width:20px;height:20px;margin-top:3px;accent-color:var(--earth)}
+.opt small{display:block;color:var(--ink2);font-size:14px}
+label.f{display:block;margin:0 0 12px;font-size:14px;color:var(--ink2)}
+input[type=text],input[type=tel],select,textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:#0c0f19;border:1px solid var(--hair2);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+.err{color:var(--fire);font-size:14px;min-height:0;margin:4px 0 0}
+.sum{background:var(--panel);border:1px solid var(--hair);border-radius:12px;padding:16px}
+.sum dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0 0 12px}
+.sum dt{color:var(--ink2)}
+.sum dd{margin:0;text-align:right}
+.sum .tot{font-size:22px;color:var(--earth);font-weight:500}
+.percopy{font-size:14px;color:var(--wood);margin:0 0 14px}
+.pay{display:grid;gap:10px}
+.qr{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.qr #qr{background:#fff;padding:8px;border-radius:8px;width:148px;height:148px}
+.qr #qr img,.qr #qr canvas{width:132px!important;height:132px!important}
+.note{font-size:14px;color:var(--ink2);margin:6px 0 0}
+.status{font-size:15px;color:var(--wood);min-height:1.4em}
+.orders li{display:block}
+footer{border-top:1px solid var(--hair);color:var(--ink2);font-size:14px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body class="ml">
+<header>
+  <div class="wrap">
+    <div class="brand">Shu Atlas <span data-t="books">Books</span></div>
+    <div class="seg" role="group" aria-label="Language">
+      <button id="l-ml" type="button" lang="ml">മല</button>
+      <button id="l-en" type="button" lang="en">EN</button>
+    </div>
+    <a class="btn" href="#cart" id="cartBtn"><span data-t="cart">Cart</span> <span class="count" id="count">0</span></a>
+  </div>
+</header>
+<div class="preview" data-t="preview">Preview: book titles, prices, covers, stockists, the UPI ID and the WhatsApp number are placeholders. Nothing here takes real payments yet.</div>
+
+<main>
+<section class="band" id="books">
+  <div class="wrap">
+    <h1 data-t="h1">Acupuncture books in Malayalam</h1>
+    <p class="lead" data-t="lead">Official editions from the institute. Collect them from a stockist in Kerala with no postage, or have them sent by tracked post.</p>
+    <div class="grid" id="grid"></div>
+    <div class="card bundle" id="bundle"></div>
+  </div>
+</section>
+
+<section class="band" id="cart" style="background:#0d1019">
+  <div class="wrap cols">
+    <div>
+      <h2 data-t="yourOrder">Your order</h2>
+      <ul class="lines" id="lines"></ul>
+
+      <fieldset>
+        <legend data-t="delivery">Delivery</legend>
+        <label class="opt"><input type="radio" name="dl" id="dl-pickup" value="pickup">
+          <span><span data-t="pickup">Pick up at a Kerala stockist</span><small data-t="pickupSub">No postage. Collect when the stockist confirms.</small></span></label>
+        <label class="opt"><input type="radio" name="dl" id="dl-post" value="post">
+          <span><span data-t="post">Send by post (India Post, tracked)</span><small data-t="postSub">Postage is by parcel weight, so more books in one parcel cost less per copy.</small></span></label>
+        <div id="pickupBox">
+          <label class="f" for="stockist"><span data-t="stockist">Stockist</span>
+            <select id="stockist"></select></label>
+          <p class="err" id="e-stockist"></p>
+        </div>
+        <div id="postBox">
+          <label class="f" for="addr"><span data-t="address">Full address</span>
+            <textarea id="addr" autocomplete="street-address"></textarea></label>
+          <p class="err" id="e-addr"></p>
+          <label class="f" for="pin"><span data-t="pin">PIN code</span>
+            <input type="text" id="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label>
+          <p class="err" id="e-pin"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="you">Your details</legend>
+        <label class="f" for="name"><span data-t="name">Name</span>
+          <input type="text" id="name" autocomplete="name"></label>
+        <p class="err" id="e-name"></p>
+        <label class="f" for="phone"><span data-t="phone">Phone (WhatsApp)</span>
+          <input type="tel" id="phone" inputmode="tel" autocomplete="tel"></label>
+        <p class="err" id="e-phone"></p>
+      </fieldset>
+    </div>
+
+    <div class="sum">
+      <dl>
+        <dt data-t="subtotal">Books</dt><dd id="s-sub">₹0</dd>
+        <dt data-t="discount">Set discount</dt><dd id="s-disc">₹0</dd>
+        <dt data-t="postage">Postage</dt><dd id="s-post">₹0</dd>
+        <dt data-t="total">Total</dt><dd class="tot" id="s-tot">₹0</dd>
+      </dl>
+      <p class="percopy" id="percopy"></p>
+      <p class="tag" id="orderId"></p>
+      <div class="pay">
+        <a class="btn primary" id="upiBtn" href="#cart"><span data-t="payUpi">Pay with UPI</span></a>
+        <a class="btn" id="rzpBtn" href="#cart" hidden><span data-t="payCard">Pay by card or net banking</span></a>
+        <div class="qr" id="qrBox">
+          <div id="qr" aria-label="UPI QR code"></div>
+          <p class="note" data-t="qrNote">Or scan this QR code with any UPI app (GPay, PhonePe, Paytm). The amount is filled in.</p>
+        </div>
+        <p class="note" id="upiNote"></p>
+        <a class="btn wa" id="waBtn" href="#cart"><span data-t="sendWa">Send order on WhatsApp</span></a>
+        <button type="button" id="copyBtn" data-t="copy">Copy order text</button>
+        <p class="note" data-t="afterPay">After paying, send the order with the UPI reference number so the institute can match your payment.</p>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="orders" hidden>
+  <div class="wrap">
+    <h2 data-t="myOrders">Orders sent from this phone</h2>
+    <ul class="lines orders" id="orderList"></ul>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p data-t="foot">Books are sold by the institute. Printed books carry no GST. For help, message the institute on WhatsApp.</p>
+    <p data-t="mlCheck">Malayalam wording on this preview needs a check by a native reader.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ---------- Settings for the institute. Replace every PLACEHOLDER before going live. ---------- */
+const CONFIG = {
+  storeName: "Shu Atlas Books",
+  payeeName: "PLACEHOLDER institute name",        // shown in the UPI app
+  upiId: "PLACEHOLDER-UPI-ID",                    // the institute's UPI ID, e.g. name@bank
+  whatsapp: "PLACEHOLDER-NUMBER",                 // country code + number, digits only, e.g. 91XXXXXXXXXX
+  razorpayLink: "",                               // optional Razorpay payment page link; leave empty to hide
+  sheetWebhook: "",                               // optional Google Apps Script URL that writes each order to a sheet
+  packagingG: 50,                                 // packing weight per parcel, grams
+  // India Post Gyan Post slabs (from 1 May 2025): upper weight in grams -> rupees. Minimum booking 300 g.
+  // Use only if the books qualify for Gyan Post; otherwise replace with parcel rates.
+  postSlabs: [[300,20],[500,25],[1000,35],[2000,50],[3000,65],[4000,80],[5000,100]],
+  postTax: 0.18,                                  // assumed tax on postage; confirm at the post office
+  setDiscount: 50,                                // SAMPLE rupees off for each full set of all titles
+  stockists: [
+    {id:"s1", en:"Stockist 1 (alumni institute, town to be added)", ml:"സ്റ്റോക്കിസ്റ്റ് 1 (സ്ഥലം ചേർക്കാനുണ്ട്)"},
+    {id:"s2", en:"Stockist 2 (alumni institute, town to be added)", ml:"സ്റ്റോക്കിസ്റ്റ് 2 (സ്ഥലം ചേർക്കാനുണ്ട്)"},
+    {id:"s3", en:"Stockist 3 (alumni institute, town to be added)", ml:"സ്റ്റോക്കിസ്റ്റ് 3 (സ്ഥലം ചേർക്കാനുണ്ട്)"}
+  ],
+  books: [
+    {id:"b1", en:"Book 1 (title to be added)", ml:"പുസ്തകം 1 (പേര് ചേർക്കാനുണ്ട്)", price:250, weightG:350, pages:"", color:"#3e7d5a", tint:"#83c7a3"},
+    {id:"b2", en:"Book 2 (title to be added)", ml:"പുസ്തകം 2 (പേര് ചേർക്കാനുണ്ട്)", price:250, weightG:350, pages:"", color:"#d23b2e", tint:"#f2968a"},
+    {id:"b3", en:"Book 3 (title to be added)", ml:"പുസ്തകം 3 (പേര് ചേർക്കാനുണ്ട്)", price:300, weightG:400, pages:"", color:"#d99a2b", tint:"#e8c273"},
+    {id:"b4", en:"Book 4 (title to be added)", ml:"പുസ്തകം 4 (പേര് ചേർക്കാനുണ്ട്)", price:300, weightG:400, pages:"", color:"#3c6fbd", tint:"#93b8f0"}
+  ]
+};
+/* -------------------------------------------------------------------------------------------- */
+
+const T = {
+  en:{books:"Books",cart:"Cart",preview:"Preview: book titles, prices, covers, stockists, the UPI ID and the WhatsApp number are placeholders. Nothing here takes real payments yet.",
+    h1:"Acupuncture books in Malayalam",lead:"Official editions from the institute. Collect them from a stockist in Kerala with no postage, or have them sent by tracked post.",
+    yourOrder:"Your order",delivery:"Delivery",pickup:"Pick up at a Kerala stockist",pickupSub:"No postage. Collect when the stockist confirms.",
+    post:"Send by post (India Post, tracked)",postSub:"Postage is by parcel weight, so more books in one parcel cost less per copy.",
+    stockist:"Stockist",address:"Full address",pin:"PIN code",you:"Your details",name:"Name",phone:"Phone (WhatsApp)",
+    subtotal:"Books",discount:"Set discount",postage:"Postage",total:"Total",payUpi:"Pay with UPI",payCard:"Pay by card or net banking",
+    qrNote:"Or scan this QR code with any UPI app (GPay, PhonePe, Paytm). The amount is filled in.",sendWa:"Send order on WhatsApp",copy:"Copy order text",
+    afterPay:"After paying, send the order with the UPI reference number so the institute can match your payment.",myOrders:"Orders sent from this phone",
+    foot:"Books are sold by the institute. Printed books carry no GST. For help, message the institute on WhatsApp.",mlCheck:"Malayalam wording on this preview needs a check by a native reader.",
+    add:"Add",added:"In cart",samplePrice:"Sample price",empty:"Your cart is empty. Add a book above.",remove:"Remove",
+    setTitle:"All titles as a set",setSub:"One parcel, lower postage per copy",addSet:"Add the set",free:"Free",
+    perCopy:(p,n)=>`Postage works out to ₹${p} per copy for ${n} ${n===1?"copy":"copies"} in one parcel.`,
+    pickupCopy:"Pickup has no postage.",orderNo:"Order",
+    eName:"Please enter your name.",ePhone:"Please enter a 10-digit mobile number.",eAddr:"Please enter the delivery address.",ePin:"Please enter a 6-digit PIN code.",eStock:"Please choose a stockist.",eCart:"Add at least one book first.",
+    upiOff:"The UPI button turns on once the institute's UPI ID is set. In this preview the QR code is a sample and cannot be paid.",
+    waOff:"WhatsApp ordering turns on once the institute's number is set. You can copy the order text meanwhile.",
+    copied:"Order text copied. Paste it into WhatsApp.",copyFail:"Copy did not work here. Select the text below and copy it.",recorded:"Order saved on this phone.",
+    taxNote:"incl. tax",heavy:"Parcel is over 5 kg; the institute will confirm postage."},
+  ml:{books:"പുസ്തകങ്ങൾ",cart:"കാർട്ട്",preview:"പ്രിവ്യൂ: പുസ്തകങ്ങളുടെ പേരുകൾ, വില, കവർ, സ്റ്റോക്കിസ്റ്റുകൾ, യുപിഐ ഐഡി, വാട്ട്‌സ്ആപ്പ് നമ്പർ എന്നിവ താൽക്കാലികമാണ്. ഇപ്പോൾ ഇവിടെ യഥാർത്ഥ പണമിടപാട് നടക്കില്ല.",
+    h1:"അക്യുപങ്ചർ പുസ്തകങ്ങൾ മലയാളത്തിൽ",lead:"സ്ഥാപനത്തിന്റെ ഔദ്യോഗിക പതിപ്പുകൾ. കേരളത്തിലെ സ്റ്റോക്കിസ്റ്റിൽ നിന്ന് തപാൽ ചാർജില്ലാതെ വാങ്ങാം, അല്ലെങ്കിൽ ട്രാക്കിംഗ് ഉള്ള തപാലിൽ ലഭിക്കും.",
+    yourOrder:"നിങ്ങളുടെ ഓർഡർ",delivery:"ഡെലിവറി",pickup:"കേരളത്തിലെ സ്റ്റോക്കിസ്റ്റിൽ നിന്ന് വാങ്ങുക",pickupSub:"തപാൽ ചാർജില്ല. സ്റ്റോക്കിസ്റ്റ് അറിയിക്കുമ്പോൾ വാങ്ങാം.",
+    post:"തപാലിൽ അയയ്ക്കുക (ഇന്ത്യ പോസ്റ്റ്, ട്രാക്കിംഗ് സഹിതം)",postSub:"തപാൽ ചാർജ് പാഴ്സലിന്റെ തൂക്കം അനുസരിച്ചാണ്. ഒരു പാഴ്സലിൽ കൂടുതൽ പുസ്തകങ്ങൾ ആയാൽ ഒരു കോപ്പിക്ക് ചെലവ് കുറയും.",
+    stockist:"സ്റ്റോക്കിസ്റ്റ്",address:"പൂർണ്ണ വിലാസം",pin:"പിൻ കോഡ്",you:"നിങ്ങളുടെ വിവരങ്ങൾ",name:"പേര്",phone:"ഫോൺ (വാട്ട്‌സ്ആപ്പ്)",
+    subtotal:"പുസ്തകങ്ങൾ",discount:"സെറ്റ് കിഴിവ്",postage:"തപാൽ ചാർജ്",total:"ആകെ",payUpi:"യുപിഐ വഴി പണമടയ്ക്കുക",payCard:"കാർഡ് / നെറ്റ് ബാങ്കിംഗ് വഴി പണമടയ്ക്കുക",
+    qrNote:"അല്ലെങ്കിൽ ഏതെങ്കിലും യുപിഐ ആപ്പിൽ (GPay, PhonePe, Paytm) ഈ ക്യുആർ കോഡ് സ്കാൻ ചെയ്യുക. തുക സ്വയം വരും.",sendWa:"വാട്ട്‌സ്ആപ്പിൽ ഓർഡർ അയയ്ക്കുക",copy:"ഓർഡർ വിവരം പകർത്തുക",
+    afterPay:"പണമടച്ച ശേഷം യുപിഐ റഫറൻസ് നമ്പർ സഹിതം ഓർഡർ അയയ്ക്കുക.",myOrders:"ഈ ഫോണിൽ നിന്ന് അയച്ച ഓർഡറുകൾ",
+    foot:"പുസ്തകങ്ങൾ സ്ഥാപനമാണ് വിൽക്കുന്നത്. അച്ചടിച്ച പുസ്തകങ്ങൾക്ക് ജിഎസ്ടി ഇല്ല. സഹായത്തിന് വാട്ട്‌സ്ആപ്പിൽ ബന്ധപ്പെടുക.",mlCheck:"ഈ പ്രിവ്യൂവിലെ മലയാളം ഒരു മലയാളി വായനക്കാരൻ പരിശോധിക്കേണ്ടതുണ്ട്.",
+    add:"ചേർക്കുക",added:"കാർട്ടിൽ ഉണ്ട്",samplePrice:"സാമ്പിൾ വില",empty:"കാർട്ട് ശൂന്യമാണ്. മുകളിൽ നിന്ന് ഒരു പുസ്തകം ചേർക്കുക.",remove:"നീക്കുക",
+    setTitle:"എല്ലാ പുസ്തകങ്ങളും ഒരു സെറ്റായി",setSub:"ഒരു പാഴ്സൽ, ഒരു കോപ്പിക്ക് കുറഞ്ഞ തപാൽ ചാർജ്",addSet:"സെറ്റ് ചേർക്കുക",free:"സൗജന്യം",
+    perCopy:(p,n)=>`ഒരു പാഴ്സലിൽ ${n} കോപ്പി: ഒരു കോപ്പിക്ക് തപാൽ ചാർജ് ₹${p}.`,
+    pickupCopy:"സ്റ്റോക്കിസ്റ്റിൽ നിന്ന് വാങ്ങുമ്പോൾ തപാൽ ചാർജില്ല.",orderNo:"ഓർഡർ",
+    eName:"പേര് നൽകുക.",ePhone:"10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.",eAddr:"വിലാസം നൽകുക.",ePin:"6 അക്ക പിൻ കോഡ് നൽകുക.",eStock:"ഒരു സ്റ്റോക്കിസ്റ്റിനെ തിരഞ്ഞെടുക്കുക.",eCart:"ആദ്യം ഒരു പുസ്തകം ചേർക്കുക.",
+    upiOff:"സ്ഥാപനത്തിന്റെ യുപിഐ ഐഡി ചേർത്താൽ ഈ ബട്ടൺ പ്രവർത്തിക്കും. ഈ പ്രിവ്യൂവിലെ ക്യുആർ കോഡ് സാമ്പിൾ മാത്രമാണ്.",
+    waOff:"സ്ഥാപനത്തിന്റെ നമ്പർ ചേർത്താൽ വാട്ട്‌സ്ആപ്പ് ഓർഡർ പ്രവർത്തിക്കും. അതുവരെ ഓർഡർ വിവരം പകർത്താം.",
+    copied:"ഓർഡർ വിവരം പകർത്തി. വാട്ട്‌സ്ആപ്പിൽ ഒട്ടിക്കുക.",copyFail:"പകർത്താൻ കഴിഞ്ഞില്ല.",recorded:"ഓർഡർ ഈ ഫോണിൽ സേവ് ചെയ്തു.",
+    taxNote:"നികുതി ഉൾപ്പെടെ",heavy:"പാഴ്സൽ 5 കിലോയിൽ കൂടുതലാണ്; തപാൽ ചാർജ് സ്ഥാപനം അറിയിക്കും."}
+};
+
+const KEY = "shuBooks.v1";
+const $ = id => document.getElementById(id);
+const placeholder = v => !v || /PLACEHOLDER/i.test(v);
+const money = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let S = {lang:"ml", cart:{}, dl:"pickup", stockist:"", name:"", phone:"", addr:"", pin:"", orders:[], oid:""};
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+function newId() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return "SB-" + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+if (!S.oid) S.oid = newId();
+
+const t = k => T[S.lang][k] ?? T.en[k];
+const bk = id => CONFIG.books.find(b => b.id === id);
+const bname = (b, lang) => b[lang || S.lang];
+
+function cover(b, i) {
+  return `<svg viewBox="0 0 200 260" role="img" aria-label="${esc(bname(b))}">
+    <rect width="200" height="260" fill="${b.color}"/>
+    <rect x="0" y="0" width="16" height="260" fill="#000" opacity=".22"/>
+    <rect x="16" y="0" width="3" height="260" fill="#fff" opacity=".18"/>
+    <circle cx="112" cy="104" r="54" fill="none" stroke="${b.tint}" stroke-width="3" opacity=".9"/>
+    <circle cx="112" cy="104" r="34" fill="none" stroke="${b.tint}" stroke-width="2" opacity=".6"/>
+    <circle cx="112" cy="104" r="7" fill="${b.tint}"/>
+    <text x="112" y="196" fill="#fff" font-family="Noto Sans Malayalam, Jost, sans-serif" font-size="17" text-anchor="middle">അക്യുപങ്ചർ</text>
+    <text x="112" y="228" fill="${b.tint}" font-family="Jost, sans-serif" font-size="26" font-weight="500" text-anchor="middle">${i + 1}</text>
+  </svg>`;
+}
+
+function totals() {
+  const items = Object.entries(S.cart).filter(([id, q]) => q > 0 && bk(id));
+  const copies = items.reduce((a, [, q]) => a + q, 0);
+  const sub = items.reduce((a, [id, q]) => a + bk(id).price * q, 0);
+  const sets = CONFIG.books.every(b => (S.cart[b.id] || 0) > 0) ? Math.min(...CONFIG.books.map(b => S.cart[b.id])) : 0;
+  const disc = sets * CONFIG.setDiscount;
+  let post = 0, heavy = false;
+  if (S.dl === "post" && copies) {
+    const g = items.reduce((a, [id, q]) => a + bk(id).weightG * q, 0) + CONFIG.packagingG;
+    const slab = CONFIG.postSlabs.find(([max]) => g <= max);
+    if (slab) post = Math.ceil(slab[1] * (1 + CONFIG.postTax)); else heavy = true;
+  }
+  return {items, copies, sub, disc, post, heavy, total: sub - disc + post};
+}
+
+function orderText(x) {
+  const L = x.items.map(([id, q]) => `${bname(bk(id), "en")} x ${q} = ${money(bk(id).price * q)}`);
+  const st = CONFIG.stockists.find(s => s.id === S.stockist);
+  const where = S.dl === "pickup" ? `Pickup at: ${st ? st.en : "-"}` : `Post to: ${S.addr.trim()}, PIN ${S.pin}`;
+  return [`New book order ${S.oid}`, ...L,
+    x.disc ? `Set discount: -${money(x.disc)}` : "",
+    S.dl === "post" ? `Postage: ${x.heavy ? "to be confirmed" : money(x.post)}` : "Postage: none (pickup)",
+    `Total: ${money(x.total)}`, where, `Name: ${S.name.trim()}`, `Phone: ${S.phone.trim()}`,
+    `Payment: UPI, reference number: ______`].filter(Boolean).join("\n");
+}
+
+function upiLink(x) {
+  const q = new URLSearchParams({pa: CONFIG.upiId, pn: CONFIG.payeeName, am: x.total.toFixed(2), cu: "INR", tn: S.oid});
+  return "upi://pay?" + q.toString();
+}
+
+function renderBooks() {
+  $("grid").innerHTML = CONFIG.books.map((b, i) => {
+    const q = S.cart[b.id] || 0;
+    return `<article class="card">
+      ${cover(b, i)}
+      <h3>${esc(bname(b))}</h3>
+      <div class="row"><span class="price">${money(b.price)}</span><span class="tag">${esc(t("samplePrice"))}</span></div>
+      ${q ? `<div class="row"><div class="qty"><button type="button" data-dec="${b.id}" aria-label="−">−</button><output>${q}</output><button type="button" data-inc="${b.id}" aria-label="+">+</button></div><span class="tag">${esc(t("added"))}</span></div>`
+          : `<button type="button" class="primary" data-inc="${b.id}">${esc(t("add"))}</button>`}
+    </article>`;
+  }).join("");
+  const setPrice = CONFIG.books.reduce((a, b) => a + b.price, 0) - CONFIG.setDiscount;
+  $("bundle").innerHTML = `<div><h3>${esc(t("setTitle"))}</h3><p class="meta">${esc(t("setSub"))} · <span class="price">${money(setPrice)}</span> <span class="tag">${esc(t("samplePrice"))}</span></p></div>
+    <button type="button" data-set="1">${esc(t("addSet"))}</button>`;
+}
+
+function renderCart() {
+  const x = totals();
+  $("count").textContent = x.copies;
+  $("lines").innerHTML = x.items.length ? x.items.map(([id, q]) =>
+    `<li><span>${esc(bname(bk(id)))} × ${q}</span><span class="row">${money(bk(id).price * q)} <button type="button" data-rm="${id}">${esc(t("remove"))}</button></span></li>`).join("")
+    : `<li class="empty">${esc(t("empty"))}</li>`;
+  $("dl-pickup").checked = S.dl === "pickup";
+  $("dl-post").checked = S.dl === "post";
+  $("pickupBox").hidden = S.dl !== "pickup";
+  $("postBox").hidden = S.dl !== "post";
+  $("stockist").innerHTML = `<option value="">—</option>` + CONFIG.stockists.map(s => `<option value="${esc(s.id)}">${esc(s[S.lang])}</option>`).join("");
+  $("stockist").value = S.stockist;
+  $("s-sub").textContent = money(x.sub);
+  $("s-disc").textContent = x.disc ? "−" + money(x.disc) : "₹0";
+  $("s-post").textContent = S.dl === "pickup" ? t("free") : (x.heavy ? "—" : money(x.post) + " (" + t("taxNote") + ")");
+  $("s-tot").textContent = money(x.total);
+  $("percopy").textContent = !x.copies ? "" : S.dl === "pickup" ? t("pickupCopy") : x.heavy ? t("heavy") : t("perCopy")(Math.round(x.post / x.copies), x.copies);
+  $("orderId").textContent = `${t("orderNo")} ${S.oid}`;
+
+  const upiOn = !placeholder(CONFIG.upiId) && x.total > 0;
+  $("upiBtn").href = upiOn ? upiLink(x) : "#cart";
+  $("upiBtn").setAttribute("aria-disabled", String(!upiOn));
+  $("upiNote").textContent = placeholder(CONFIG.upiId) ? t("upiOff") + " " + (placeholder(CONFIG.whatsapp) ? t("waOff") : "") : "";
+  $("rzpBtn").hidden = !CONFIG.razorpayLink;
+  if (CONFIG.razorpayLink) $("rzpBtn").href = CONFIG.razorpayLink;
+  const waOn = !placeholder(CONFIG.whatsapp) && x.copies > 0;
+  $("waBtn").href = waOn ? `https://wa.me/${CONFIG.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(orderText(x))}` : "#cart";
+  $("waBtn").setAttribute("aria-disabled", String(!waOn));
+  $("qrBox").hidden = !x.copies;
+  const qr = $("qr"); qr.innerHTML = "";
+  if (x.copies && window.QRCode) new QRCode(qr, {text: upiLink(x), width: 132, height: 132, correctLevel: QRCode.CorrectLevel.M});
+
+  $("orders").hidden = !S.orders.length;
+  $("orderList").innerHTML = S.orders.slice().reverse().map(o =>
+    `<li><strong>${esc(o.id)}</strong> · ${esc(o.when)} · ${esc(money(o.total))}<br><span class="meta">${esc(o.summary)}</span></li>`).join("");
+}
+
+function renderText() {
+  document.documentElement.lang = S.lang;
+  document.body.classList.toggle("ml", S.lang === "ml");
+  document.querySelectorAll("[data-t]").forEach(el => { const v = t(el.dataset.t); if (typeof v === "string") el.textContent = v; });
+  $("l-ml").setAttribute("aria-pressed", String(S.lang === "ml"));
+  $("l-en").setAttribute("aria-pressed", String(S.lang === "en"));
+}
+
+function render() { renderText(); renderBooks(); renderCart(); save(); }
+
+function validate() {
+  const x = totals(), e = {};
+  if (!x.copies) e.cart = t("eCart");
+  if (!S.name.trim()) e.name = t("eName");
+  const digits = S.phone.replace(/\D/g, "");
+  if (digits.length < 10 || digits.length > 12) e.phone = t("ePhone");
+  if (S.dl === "pickup" && !S.stockist) e.stockist = t("eStock");
+  if (S.dl === "post" && !S.addr.trim()) e.addr = t("eAddr");
+  if (S.dl === "post" && !/^\d{6}$/.test(S.pin)) e.pin = t("ePin");
+  ["name", "phone", "stockist", "addr", "pin"].forEach(k => $("e-" + k).textContent = e[k] || "");
+  if (e.cart) $("status").textContent = e.cart; else if (Object.keys(e).length) $("status").textContent = "";
+  return !Object.keys(e).length;
+}
+
+function record() {
+  const x = totals();
+  const d = new Date();
+  const order = {id: S.oid, when: d.toLocaleDateString("en-IN") + " " + d.toLocaleTimeString("en-IN", {hour: "2-digit", minute: "2-digit"}),
+    total: x.total, summary: x.items.map(([id, q]) => `${bname(bk(id), "en")} × ${q}`).join(", "), text: orderText(x)};
+  if (CONFIG.sheetWebhook) {
+    try { fetch(CONFIG.sheetWebhook, {method: "POST", mode: "no-cors", body: JSON.stringify(order)}).catch(() => {}); } catch (e) {}
+  }
+  S.orders.push(order);
+  S.cart = {}; S.oid = newId();
+  save();
+}
+
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button,a");
+  if (!b) return;
+  if (b.id === "l-ml" || b.id === "l-en") { S.lang = b.id === "l-ml" ? "ml" : "en"; render(); return; }
+  if (b.dataset.inc) { S.cart[b.dataset.inc] = (S.cart[b.dataset.inc] || 0) + 1; render(); return; }
+  if (b.dataset.dec) { S.cart[b.dataset.dec] = Math.max(0, (S.cart[b.dataset.dec] || 0) - 1); render(); return; }
+  if (b.dataset.rm) { delete S.cart[b.dataset.rm]; render(); return; }
+  if (b.dataset.set) { CONFIG.books.forEach(k => S.cart[k.id] = (S.cart[k.id] || 0) + 1); render(); return; }
+  if (b.id === "upiBtn") {
+    if (b.getAttribute("aria-disabled") === "true") { ev.preventDefault(); $("status").textContent = t("upiOff"); return; }
+    if (!validate()) ev.preventDefault();
+    return;
+  }
+  if (b.id === "waBtn") {
+    if (b.getAttribute("aria-disabled") === "true") { ev.preventDefault(); $("status").textContent = t("waOff"); return; }
+    if (!validate()) { ev.preventDefault(); return; }
+    record(); setTimeout(render, 0); $("status").textContent = t("recorded");
+    return;
+  }
+  if (b.id === "copyBtn") {
+    if (!validate()) return;
+    const text = orderText(totals());
+    const done = () => { record(); render(); $("status").textContent = t("copied"); };
+    try { navigator.clipboard.writeText(text).then(done, () => { $("status").textContent = t("copyFail") + "\n" + text; }); }
+    catch (e) { $("status").textContent = t("copyFail") + "\n" + text; }
+  }
+});
+
+document.addEventListener("change", ev => {
+  const el = ev.target;
+  if (el.name === "dl") { S.dl = el.value; renderCart(); save(); }
+  if (el.id === "stockist") { S.stockist = el.value; save(); }
+});
+document.addEventListener("input", ev => {
+  const el = ev.target;
+  if (["name", "phone", "addr", "pin"].includes(el.id)) { S[el.id] = el.value; if (el.id === "pin") renderCart(); save(); }
+});
+
+["name", "phone", "addr", "pin"].forEach(k => $(k).value = S[k] || "");
+$("status").style.whiteSpace = "pre-wrap";
+render();
+}
+</script>
+</body>
+</html>
